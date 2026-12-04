@@ -27,6 +27,8 @@
 | TRAP-25 | 输入含全角字符或 Unicode 组合音标时先做规范化匹配，并精确回溯原始字符偏移区间 | `src/valvealias/gasket_lexicon/alias_spans.py` | `tests/test_gasket_lexicon.py::TestGasketLexicon::test_unicode_nfkc_preserves_char_spans` |
 | TRAP-26 | 回执与审计快照经临时文件刷盘后原子替换写入，服务重启后可完整回读状态 | `src/valvealias/requisition_audit/slip_ledger.py` | `tests/test_requisition_audit.py::TestGasketAudit::test_atomic_receipt_export_and_reload` |
 | TRAP-35 | 回执绑定词典/目录/限制/遥测四维世代摘要，任一上游变更后沿用旧回执立即拦截 | `src/valvealias/requisition_audit/service.py` | `tests/test_requisition_audit.py::TestGasketAudit::test_stale_receipt_rejected_after_mutation` |
+| TRAP-55 | 回执按**实际绑定备件**做相关性核验：无关备件试压上报、禁装或目录上新均不使原回执失效；仅绑定备件本体、禁装或读数变化才拦截 | `src/valvealias/requisition_audit/slip_ledger.py`, `src/valvealias/requisition_audit/service.py` | `tests/test_requisition_audit.py::TestGasketRelevantReceiptLifespan` |
+| TRAP-56 | 回执号含 `hull_system`，同一询单在不同管系同时提交各签独立回执，互不覆盖 | `src/valvealias/requisition_audit/slip_ledger.py` | `tests/test_requisition_audit.py::TestGasketRelevantReceiptLifespan::test_same_query_across_systems_issues_separate_receipts` |
 | TRAP-42 | 结合词条倒排与代码编码双路召回并采用倒数秩融合（RRF）生成稳定候选集 | `src/valvealias/spare_matcher/dual_recall.py` | `tests/test_spare_matcher.py::TestGasketRecall::test_dual_channel_rrf_fusion` |
 | TRAP-43 | 禁售/停权规则独立于目录快照持久化，目录回滚至旧世代后不会复活已禁售项 | `src/valvealias/marine_spec_gate/service.py` | `tests/test_marine_spec_gate.py::TestGasketRestriction::test_restriction_survives_catalog_restore` |
 | TRAP-45 | 严格匹配无命中时按预设层级记录放宽轨迹或返回明确零结果/拒答状态码 | `src/valvealias/spare_matcher/dual_recall.py` | `tests/test_spare_matcher.py::TestGasketRecall::test_zero_result_or_relaxation_trace` |

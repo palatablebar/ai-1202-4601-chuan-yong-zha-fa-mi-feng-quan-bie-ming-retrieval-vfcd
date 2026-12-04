@@ -28,12 +28,15 @@ class RequisitionSlip:
     vlv_edition_digest: str
     vlv_item_ids: Tuple[str, ...] = field(default_factory=tuple)
     vlv_feedback_cnt: int = 0
+    vlv_zone: str = ""
+    vlv_item_fps: Dict[str, Any] = field(default_factory=dict)
 
     def serialize_vlv_receipt(self) -> Dict[str, Any]:
         return {
             "receipt_id": self.vlv_receipt_id,
             "issued_at": self.vlv_issued_at,
             "query_text": self.vlv_query_text,
+            "hull_system": self.vlv_zone,
             "outcome_code": self.vlv_outcome_code,
             "editions": self.vlv_editions.serialize_vlv_editions(),
             "edition_digest": self.vlv_edition_digest,
@@ -50,6 +53,7 @@ class GasketReceiptCheck:
     vlv_mismatched: Tuple[str, ...] = field(default_factory=tuple)
     vlv_bound_ed: Dict[str, int] = field(default_factory=dict)
     vlv_live_ed: Dict[str, int] = field(default_factory=dict)
+    vlv_invalid_item_ids: Tuple[str, ...] = field(default_factory=tuple)
 
     def serialize_vlv_check(self) -> Dict[str, Any]:
         return {
@@ -57,6 +61,7 @@ class GasketReceiptCheck:
             "valid": self.vlv_valid,
             "reason_code": self.vlv_block_reason,
             "mismatched_slots": list(self.vlv_mismatched),
+            "invalid_item_ids": list(self.vlv_invalid_item_ids),
             "bound_editions": dict(self.vlv_bound_ed),
             "live_editions": dict(self.vlv_live_ed),
         }

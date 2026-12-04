@@ -188,6 +188,32 @@ class TestGasketEndToEnd(unittest.TestCase):
         st400, _ = self._http("POST", "/api/v1/catalog/stage", {"batch_id": "bad", "rows": "not-a-list"})
         self.assertEqual(st400, 400)
 
+    def test_http_unrelated_telemetry_keeps_receipt_and_zone_isolation(self) -> None:
+        """无关备件试压不使回执失效；不同管系同询单各签 200 有效回执。"""
+        st, qr1 = self._http("POST", "/api/v1/gaskets", {'text': 'DN80 大闸皮圈 耐油', 'at': '2026-12-02T10:00:00Z', 'zone': '燃油管系'})
+        st2, qr2 = self._http("POST", "/api/v1/gaskets", {'text': 'DN80 大闸皮圈 耐油', 'at': '2026-12-02T10:00:00Z', 'zone': '压载管系'})
+        self.assertEqual(st, 200)
+        self.assertEqual(st2, 200)
+        self.assertNotEqual(qr1["receipt"]["receipt_id"], qr2["receipt"]["receipt_id"])
+        self.assertEqual(qr1["receipt"]["hull_system"], "燃油管系")
+        self.assertEqual(qr2["receipt"]["hull_system"], "压载管系")
+
+        for rid in (qr1["receipt"]["receipt_id"], qr2["receipt"]["receipt_id"]):
+            st_v, v = self._http("GET", f"/api/v1/receipts/{rid}")
+            self.assertEqual(st_v, 200)
+            self.assertTrue(v["valid"])
+
+        # 上报与两张回执绑定清单均无关的备件试压读数。
+        bound = set(qr1["receipt"]["item_ids"]) | set(qr2["receipt"]["item_ids"])
+        unrelated = "VLV-105"
+        if unrelated in bound:
+            unrelated = "VLV-104"
+        self._http("POST", "/api/v1/telemetry", {"item_id": unrelated, "value": 99.0, "unit": "bar", "sampled_at": "2026-12-02T10:00:00Z", "ingested_at": "2026-12-02T10:00:00Z"})
+        for rid in (qr1["receipt"]["receipt_id"], qr2["receipt"]["receipt_id"]):
+            st_v2, v2 = self._http("GET", f"/api/v1/receipts/{rid}")
+            self.assertEqual(st_v2, 200)
+            self.assertTrue(v2["valid"])
+
 
 if __name__ == "__main__":
     unittest.main()

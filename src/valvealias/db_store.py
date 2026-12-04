@@ -101,10 +101,12 @@ def _build_vlv_schema_statements() -> Tuple[str, ...]:
             vlv_receipt_id TEXT PRIMARY KEY,
             vlv_issued_at TEXT NOT NULL,
             vlv_query_text TEXT NOT NULL,
+            vlv_hull_system TEXT NOT NULL DEFAULT '',
             vlv_outcome_code TEXT NOT NULL,
             vlv_editions_json TEXT NOT NULL,
             vlv_edition_digest TEXT NOT NULL,
             vlv_result_ids_json TEXT NOT NULL,
+            vlv_item_fps_json TEXT NOT NULL DEFAULT '{}',
             vlv_feedback_cnt INTEGER NOT NULL DEFAULT 0
         )
         """,
@@ -145,11 +147,20 @@ class MarineWalLedger:
         with self._vlv_conn:
             for ddl_sql in _build_vlv_schema_statements():
                 self._vlv_conn.execute(ddl_sql)
+            self._vlv_migrate_receipt_columns()
             for slot_name in VLV_EDITION_SLOTS:
                 self._vlv_conn.execute(
                     "INSERT OR IGNORE INTO vlv_edition_ledger (vlv_domain_slot, vlv_generation, vlv_updated_at) VALUES (?, ?, ?)",
                     (slot_name, 1, init_at),
                 )
+
+    def _vlv_migrate_receipt_columns(self) -> None:
+        """为既有回执表补齐管系与逐件指纹列，保证旧库平滑升级。"""
+        vlv_cols = {str(r[1]) for r in self._vlv_conn.execute("PRAGMA table_info(vlv_issued_receipts)").fetchall()}
+        if "vlv_hull_system" not in vlv_cols:
+            self._vlv_conn.execute("ALTER TABLE vlv_issued_receipts ADD COLUMN vlv_hull_system TEXT NOT NULL DEFAULT ''")
+        if "vlv_item_fps_json" not in vlv_cols:
+            self._vlv_conn.execute("ALTER TABLE vlv_issued_receipts ADD COLUMN vlv_item_fps_json TEXT NOT NULL DEFAULT '{}'")
 
     def fetch_vlv_counts(self) -> Dict[str, int]:
         """返回关键表当前记录数，用于健康检查与运维巡检。"""

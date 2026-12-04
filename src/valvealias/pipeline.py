@@ -97,6 +97,8 @@ class GasketLookupPipeline:
                 bundle.vlv_tel_gen,
                 at,
                 export_receipt_path,
+                vlv_zone=zone,
+                vlv_bundle=bundle,
             )
             plan_data = plan.serialize_vlv_plan()
             return {

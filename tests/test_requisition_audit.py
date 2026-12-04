@@ -117,5 +117,128 @@ class TestGasketAudit(unittest.TestCase):
         self.assertEqual(s1.vlv_receipt_id, s2.vlv_receipt_id)
 
 
+class TestGasketRelevantReceiptLifespan(unittest.TestCase):
+    """场景级：回执按实际绑定备件做相关性核验，而非四维世代逐位相等。"""
+
+    AT = "2026-12-02T10:00:00Z"
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.db_path = Path(self._tmp.name) / "valvealias.sqlite3"
+        self.store = MarineWalLedger(self.db_path)
+        load_vlv_baseline_seed(self.store.connection)
+        self.lex = GasketLexiconService(self.store.connection)
+        self.cat = GasketCatalogService(self.store.connection)
+        self.rest = GasketRestrictionService(self.store.connection)
+        self.recall = GasketRecallService()
+        self.tel = GasketTelemetryService(self.store.connection)
+        self.ranker = GasketRankerService(self.store.connection)
+        self.svc = GasketAuditService(self.store.connection)
+
+    def tearDown(self) -> None:
+        self.store.close()
+        self._tmp.cleanup()
+
+    def _issue(self, zone: str = "燃油管系"):
+        items = self.cat.list_vlv_items()
+        parsed = self.lex.parse_vlv_request("DN80 大闸皮圈 耐油", self.AT)
+        vis = self.rest.evaluate_vlv_items(items, self.AT, None)
+        rec = self.recall.retrieve_vlv_candidates(parsed, items, vis, zone)
+        bundle = self.tel.resolve_vlv_bundle(items, self.AT)
+        plan = self.ranker.rank_vlv_candidates(rec, items, bundle, 5, "subj", "layer", self.AT)
+        return self.svc.issue_vlv_receipt(
+            parsed, vis, plan, self.cat.current_vlv_cat_gen(), bundle.vlv_tel_gen, self.AT,
+            vlv_zone=zone, vlv_bundle=bundle,
+        )
+
+    def test_unrelated_telemetry_keeps_receipt_valid(self) -> None:
+        """无关备件上报试压推进全局遥测世代，但原回执绑定备件的读数未变，回执仍可用。"""
+        slip = self._issue()
+        self.tel.ingest_vlv_point(
+            {"item_id": "VLV-105", "value": 12.0, "unit": "bar", "sampled_at": self.AT, "ingested_at": self.AT},
+            self.AT,
+        )
+        self.assertNotIn("VLV-105", slip.vlv_item_ids)
+        chk = self.svc.verify_vlv_receipt(slip.vlv_receipt_id)
+        self.assertTrue(chk.vlv_valid)
+        res = self.svc.submit_vlv_feedback(slip.vlv_receipt_id, "ok", "2026-12-02T10:05:00Z")
+        self.assertTrue(res["accepted"])
+
+    def test_bound_item_telemetry_change_invalidates_receipt(self) -> None:
+        """绑定备件自身读数更新才使原回执失效。"""
+        slip = self._issue()
+        self.tel.ingest_vlv_point(
+            {"item_id": "VLV-101", "value": 20.0, "unit": "bar", "sampled_at": self.AT, "ingested_at": self.AT},
+            self.AT,
+        )
+        chk = self.svc.verify_vlv_receipt(slip.vlv_receipt_id)
+        self.assertFalse(chk.vlv_valid)
+        self.assertIn("telemetry", chk.vlv_mismatched)
+
+    def test_unrelated_new_restriction_keeps_receipt_valid(self) -> None:
+        """禁装规则改动但未命中清单内备件时，原回执仍可用。"""
+        slip = self._issue()
+        self.rest.set_vlv_restriction(
+            {"item_id": "VLV-105", "reason": "VLV_NEW_HOLD", "win_start": "2026-01-01T00:00:00Z",
+             "win_end": "2027-01-01T00:00:00Z", "suspended": True},
+            "2026-12-02T10:20:00Z",
+        )
+        self.assertNotIn("VLV-105", slip.vlv_item_ids)
+        self.assertTrue(self.svc.verify_vlv_receipt(slip.vlv_receipt_id).vlv_valid)
+
+    def test_newly_blocked_bound_item_invalidates_receipt_and_feedback(self) -> None:
+        """清单内备件被新禁装后回执失效，领料反馈退回（陈旧拦截）。"""
+        slip = self._issue()
+        self.rest.set_vlv_restriction(
+            {"item_id": "VLV-101", "reason": "VLV_CLASS_HOLD", "win_start": "2026-01-01T00:00:00Z",
+             "win_end": "2027-01-01T00:00:00Z", "suspended": True},
+            "2026-12-02T10:20:00Z",
+        )
+        self.assertIn("VLV-101", slip.vlv_item_ids)
+        chk = self.svc.verify_vlv_receipt(slip.vlv_receipt_id)
+        self.assertFalse(chk.vlv_valid)
+        self.assertIn("restriction", chk.vlv_mismatched)
+        self.assertEqual(chk.vlv_invalid_item_ids, ("VLV-101",))
+        with self.assertRaises(GasketStaleReceiptError):
+            self.svc.submit_vlv_feedback(slip.vlv_receipt_id, "stale", "2026-12-02T10:25:00Z")
+
+    def test_unrelated_catalog_publish_keeps_receipt_valid(self) -> None:
+        """目录上新更合规格的代用件（不在旧清单内）不使原回执失效。"""
+        slip = self._issue()
+        new_row = {
+            "item_id": "VLV-201", "title": "DN80 氟橡胶阀座密封圈 高规格代用件", "zone": "燃油管系",
+            "code": "DN80-FKM-25", "tags": ["氟橡胶阀座密封圈", "DN80", "耐油"],
+            "base_metric": 25.0, "base_score": 0.95, "exposure_pos": 1, "is_new": True,
+            "window_start": "2026-01-01T00:00:00Z", "window_end": "2027-06-01T00:00:00Z",
+        }
+        self.cat.stage_vlv_batch("scn-new", [new_row], "2026-12-02T10:30:00Z")
+        self.cat.publish_vlv_batch("scn-new", self.cat.current_vlv_cat_gen(), "2026-12-02T10:31:00Z")
+        self.assertTrue(self.svc.verify_vlv_receipt(slip.vlv_receipt_id).vlv_valid)
+
+    def test_bound_item_mutated_or_removed_invalidates_receipt(self) -> None:
+        """绑定备件被回滚下线或本体规格变化时，原回执失效。"""
+        slip = self._issue()
+        bound = slip.vlv_item_ids[0]
+        # 以只含非绑定备件的批次发布后再回滚到基线，会使绑定件消失。
+        self.store.connection.execute("DELETE FROM vlv_active_gaskets WHERE gasket_id = ?", (bound,))
+        self.store.connection.commit()
+        chk = self.svc.verify_vlv_receipt(slip.vlv_receipt_id)
+        self.assertFalse(chk.vlv_valid)
+        self.assertIn("catalog", chk.vlv_mismatched)
+        self.assertEqual(chk.vlv_invalid_item_ids, (bound,))
+
+    def test_same_query_across_systems_issues_separate_receipts(self) -> None:
+        """同一管系无关的不同管系同时提交同一句询单，各签一张回执。"""
+        slip_a = self._issue("燃油管系")
+        slip_b = self._issue("压载管系")
+        self.assertNotEqual(slip_a.vlv_receipt_id, slip_b.vlv_receipt_id)
+        self.assertEqual(slip_a.vlv_zone, "燃油管系")
+        self.assertEqual(slip_b.vlv_zone, "压载管系")
+        self.assertEqual(self.svc.load_vlv_receipt(slip_a.vlv_receipt_id).vlv_zone, "燃油管系")
+        self.assertEqual(self.svc.load_vlv_receipt(slip_b.vlv_receipt_id).vlv_zone, "压载管系")
+        self.assertTrue(self.svc.verify_vlv_receipt(slip_a.vlv_receipt_id).vlv_valid)
+        self.assertTrue(self.svc.verify_vlv_receipt(slip_b.vlv_receipt_id).vlv_valid)
+
+
 if __name__ == "__main__":
     unittest.main()

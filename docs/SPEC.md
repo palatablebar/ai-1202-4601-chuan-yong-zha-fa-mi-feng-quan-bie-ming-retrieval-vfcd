@@ -37,6 +37,16 @@
 - `GET /api/v1/receipts/<receipt_id>` → `200 OK`（有效） / `409 Conflict`（世代已漂移） / `404 Not Found`。
 - `POST /api/v1/receipts/<receipt_id>/feedback` → `200 OK` / `409 Conflict`（陈旧回执拦截）。
 
+### 回执相关性核验
+
+回执除固化四维世代号外，还按**实际绑定备件**记录逐件指纹（目录本体、禁装原因、试压读数）。核验不再机械比对四维世代逐位相等，而是：
+
+- **lexicon**：仍严格校核，词典改写变化使整张回执失效。
+- **catalog**：仅绑定备件本体（存在性/标题/料号/耐压/生效窗）变化才失效；目录上新与回执无关的代用件不失效。
+- **restriction**：仅绑定备件按左闭右开窗口新被禁装才失效；无关备件禁装不影响本回执。
+- **telemetry**：仅绑定备件自身试压读数变化才失效；无关备件上报试压不使原回执失效。
+- **管系隔离**：回执号与逐件指纹均包含 `hull_system`；同一句询单在不同管系分别签发独立回执，互不覆盖。
+
 ## 4. CLI 子命令约定
 
 - `python3 -m valvealias init-db [--force]`：建表并幂等装载 `sample_data/baseline_seed.json`。
