@@ -1,0 +1,80 @@
+{
+  "service": "valvealias",
+  "dirty_batch_id": "vlv-dirty-batch-01",
+  "valid_batch_id": "vlv-valid-batch-01",
+  "normal_query": {
+    "text": "DN80 大闸皮圈 耐油",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "燃油管系"
+  },
+  "dirty_query": {
+    "text": "ＤＮ８０́ 大闸皮圈 闸阀",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": ""
+  },
+  "zero_query": {
+    "text": "核动力潜艇钛合金反应堆盖",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": ""
+  },
+  "stage_valid_rows": [
+    {
+      "item_id": "VLV-107",
+      "title": "DN80 氟橡胶阀座密封圈 加强筋版",
+      "zone": "燃油管系",
+      "code": "DN80-FKM-16R",
+      "tags": [
+        "氟橡胶阀座密封圈",
+        "DN80",
+        "耐油",
+        "加强"
+      ],
+      "base_metric": 21.0,
+      "base_score": 0.9,
+      "exposure_pos": 2,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "stage_rows": [
+    {
+      "item_id": "VLV-107",
+      "title": "DN80 氟橡胶阀座密封圈 加强筋版",
+      "zone": "燃油管系",
+      "code": "DN80-FKM-16R",
+      "tags": [
+        "氟橡胶阀座密封圈",
+        "DN80",
+        "耐油",
+        "加强"
+      ],
+      "base_metric": 21.0,
+      "base_score": 0.9,
+      "exposure_pos": 2,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "",
+      "title": "缺失编号的脏备件行",
+      "zone": "燃油管系",
+      "code": "BAD-01",
+      "tags": [
+        "坏行"
+      ],
+      "base_metric": -5.0,
+      "base_score": 0.5
+    },
+    {
+      "item_id": "VLV-BAD",
+      "title": "负压力非法记录",
+      "zone": "燃油管系",
+      "code": "BAD-02",
+      "tags": [],
+      "base_metric": -12.0,
+      "base_score": 1.8
+    }
+  ]
+}

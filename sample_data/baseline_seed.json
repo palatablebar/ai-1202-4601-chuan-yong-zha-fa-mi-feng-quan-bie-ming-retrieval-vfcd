@@ -1,0 +1,227 @@
+{
+  "service": "valvealias",
+  "domain_label": "船厂轮机备件",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "L-01",
+      "source": "大闸皮圈",
+      "canonical": "氟橡胶阀座密封圈",
+      "priority": 20,
+      "equiv_group": "gasket-fkm",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "L-02",
+      "source": "大闸皮圈",
+      "canonical": "普通丁腈平垫",
+      "priority": 5,
+      "equiv_group": "gasket-nbr",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "L-03",
+      "source": "石墨耐热垫",
+      "canonical": "柔性石墨缠绕垫片",
+      "priority": 18,
+      "equiv_group": "gasket-gra",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "L-04",
+      "source": "四氟白环",
+      "canonical": "聚四氟乙烯阀杆填料环",
+      "priority": 16,
+      "equiv_group": "gasket-ptfe",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "L-05",
+      "source": "海水阀衬圈",
+      "canonical": "三元乙丙耐海水密封圈",
+      "priority": 15,
+      "equiv_group": "gasket-epdm",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "VLV-101",
+      "title": "DN80 氟橡胶阀座密封圈 PN16",
+      "zone": "燃油管系",
+      "code": "DN80-FKM-16",
+      "tags": [
+        "氟橡胶阀座密封圈",
+        "DN80",
+        "PN16",
+        "耐油",
+        "闸阀"
+      ],
+      "base_metric": 18.5,
+      "base_score": 0.91,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "VLV-102",
+      "title": "DN80 柔性石墨缠绕垫片 PN25",
+      "zone": "蒸汽管系",
+      "code": "DN80-GRA-25",
+      "tags": [
+        "柔性石墨缠绕垫片",
+        "DN80",
+        "PN25",
+        "高温",
+        "闸阀"
+      ],
+      "base_metric": 26.0,
+      "base_score": 0.87,
+      "exposure_pos": 2,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "VLV-103",
+      "title": "DN100 三元乙丙耐海水密封圈 PN10",
+      "zone": "压载水系",
+      "code": "DN100-EPDM-10",
+      "tags": [
+        "三元乙丙耐海水密封圈",
+        "DN100",
+        "海水",
+        "耐蚀",
+        "闸阀"
+      ],
+      "base_metric": 12.0,
+      "base_score": 0.84,
+      "exposure_pos": 3,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "VLV-104",
+      "title": "DN50 聚四氟乙烯阀杆填料环 PN16",
+      "zone": "滑油管系",
+      "code": "DN50-PTFE-16",
+      "tags": [
+        "聚四氟乙烯阀杆填料环",
+        "DN50",
+        "阀杆",
+        "低摩擦",
+        "闸阀"
+      ],
+      "base_metric": 19.2,
+      "base_score": 0.82,
+      "exposure_pos": 4,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "VLV-105",
+      "title": "DN80 氟橡胶阀座密封圈 停用旧批",
+      "zone": "燃油管系",
+      "code": "DN80-FKM-OLD",
+      "tags": [
+        "氟橡胶阀座密封圈",
+        "DN80",
+        "耐油",
+        "闸阀"
+      ],
+      "base_metric": 14.0,
+      "base_score": 0.95,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "VLV-106",
+      "title": "DN125 氟橡胶阀座密封圈 重载型",
+      "zone": "消防管系",
+      "code": "DN125-FKM-20",
+      "tags": [
+        "氟橡胶阀座密封圈",
+        "DN125",
+        "消防",
+        "重载",
+        "闸阀"
+      ],
+      "base_metric": 22.0,
+      "base_score": 0.79,
+      "exposure_pos": 5,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "VLV-105",
+      "reason": "CLASS_RECALL_HOLD",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "VLV-101",
+      "value": 19.4,
+      "unit": "bar",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T08:00:00Z",
+      "ingested_at": "2026-12-01T08:05:00Z"
+    },
+    {
+      "item_id": "VLV-102",
+      "value": 2550.0,
+      "unit": "kPa",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T08:10:00Z",
+      "ingested_at": "2026-12-01T08:12:00Z"
+    },
+    {
+      "item_id": "VLV-103",
+      "value": 13.1,
+      "unit": "bar",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T09:00:00Z",
+      "ingested_at": "2026-12-01T09:02:00Z"
+    },
+    {
+      "item_id": "VLV-101",
+      "value": 29.0,
+      "unit": "bar",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T14:00:00Z",
+      "ingested_at": "2026-12-02T14:05:00Z"
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "DN80 大闸皮圈 耐油",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "燃油管系"
+    },
+    "dirty": {
+      "text": "ＤＮ８０́ 大闸皮圈 闸阀",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    },
+    "zero": {
+      "text": "核动力潜艇钛合金反应堆盖",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "service": "valvealias",
+  "title": "船用闸阀密封圈别名检索",
+  "actor": "船厂轮机备件员",
+  "mode": "lexicon",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18240,
+    "endpoint": "/api/v1/gaskets"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "VALVEALIAS_DB_PATH",
+    "default_path": "data/valvealias_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "hull_system",
+    "metric_name": "seal_pressure_bar",
+    "metric_unit": "bar",
+    "alt_unit": "kPa",
+    "alt_scale": 0.01,
+    "result_field": "gasket_matches"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "gasket_lexicon",
+      "title": "别名词典与字符偏移",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "seal_catalog",
+      "title": "密封件目录暂存与回滚",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "marine_spec_gate",
+      "title": "耐压公差与禁装校核",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "spare_matcher",
+      "title": "词条与料号双路召回",
+      "entry": "gaskets"
+    },
+    {
+      "id": "M5",
+      "package": "pressure_telemetry",
+      "title": "双时点耐压实测兼容",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "fit_ranker",
+      "title": "代用件适配排序",
+      "entry": "gaskets"
+    },
+    {
+      "id": "M7",
+      "package": "requisition_audit",
+      "title": "领料回执与版本核验",
+      "entry": "receipt/feedback"
+    }
+  ]
+}

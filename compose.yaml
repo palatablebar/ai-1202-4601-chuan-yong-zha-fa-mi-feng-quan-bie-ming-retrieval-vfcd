@@ -1,0 +1,23 @@
+services:
+  valvealias-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${VALVEALIAS_PORT:-18240}:18240"
+    environment:
+      VALVEALIAS_DB_PATH: /app/data/valvealias_ledger.sqlite3
+      VALVEALIAS_PORT: "18240"
+      PYTHONPATH: /app/src
+    volumes:
+      - valvealias_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:18240/healthz', timeout=2); assert r.status == 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+volumes:
+  valvealias_data:

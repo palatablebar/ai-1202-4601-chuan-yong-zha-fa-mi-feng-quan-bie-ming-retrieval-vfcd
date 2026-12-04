@@ -1,0 +1,2 @@
+# 船用闸阀密封圈别名检索仅依赖 Python 3.11 标准库（sqlite3 / http.server / dataclasses / argparse / unittest）
+# 无需通过 pip 或 uv 安装任何第三方软件包
